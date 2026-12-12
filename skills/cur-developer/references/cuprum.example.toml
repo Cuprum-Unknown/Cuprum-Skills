@@ -1,18 +1,8 @@
 [package]
-id = "cur:alice/inventory-fix"
+id = "cur:alice/bag-search"
 version = "1.0.0"
-name = "Inventory Fix"
-category = "patch"
-source = "https://github.com/alice/inventory-fix"
+name = "Bag Search"
+category = "mod"
+source = "https://github.com/alice/bag-search"
 license = "MIT"
-dependencies = []
-description = """
-# Inventory Fix
-
-- Fixes inventory behaviour.
-- See the [source](https://github.com/alice/inventory-fix).
-"""
-
-[package.relations]
-provides = []
-conflicts = []
+description = "Type an item name at the top of your inventory to filter the list."

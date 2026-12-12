@@ -1,27 +1,34 @@
 ---
 name: cur-developer
-description: Prepare and validate Cuprum User Repo v1 packages, build manifests and ZIPs, generate index entries, and prepare fork or withdrawal submissions for Casualties Unknown mods.
+description: Classify, package and publish Casualties Unknown BepInEx mods, patches and forks for Cuprum User Repo (CUR). Use for cuprum.toml, dependency and compatibility declarations, release ZIP checks, CUR v2 submissions and withdrawals.
 ---
 # CUR developer
 
-Use this skill when packaging or maintaining a mod for Cuprum User Repo (CUR). Read [Manifest v1](references/manifest-v1.md) and [repository policies](references/POLICIES.md) before editing. All relative paths in this skill resolve from the directory containing SKILL.md, not the mod project's current directory.
+Inspect the project and identify what players install before creating a manifest. Read the [manifest reference](references/manifest-v1.md) and [repository policies](references/POLICIES.md) for the applicable rules. Resolve bundled paths relative to this skill directory.
 
-## Workflow
+| What the author ships | Category | Starting template |
+| --- | --- | --- |
+| Their own plugin, possibly using shared libraries | `mod` | [Mod](references/cuprum.example.toml) |
+| A separate fix, often enabled alongside the original | `patch` | [Patch](references/cuprum.patch.example.toml) |
+| A full edition derived from another project's source | `fork` | [Fork](references/cuprum.fork.example.toml) |
 
-1. Inspect the mod project and establish its stable CUR ID, version, category, source and redistribution license. Copy [the manifest example](references/cuprum.example.toml) to the project root as cuprum.toml, adapting fields to the project. Ask if ownership or redistribution rights are unclear.
-2. Build using the project's existing build system. Stage the compiled plugin and resources in BepInEx/plugins/ inside the ZIP; include permitted license files and an optional matching manifest. Do not include game binaries or secrets.
-3. Use the bundled Python 3.11+ script scripts/entry.py to validate the manifest and ZIP and calculate SHA-256. Run it with absolute paths where necessary. Example (substitute actual paths and publication details):
+Keep the existing package ID for updates to the author's own release. Give an independently released fork its own ID, set `fork_of` to the original CUR ID or HTTPS source URL, and check redistribution terms and attribution. For a Patch that needs its original, include only the patch and its resources in the ZIP and list the original in `dependencies` if it has a CUR package. Document external prerequisites and tested versions in the description.
+
+Declare the version or range actually tested. Use an exact `provides` entry only when mods requiring that upstream version work with the fork. Declare `conflicts` by unversioned CUR ID when two packages cannot be enabled together.
+
+## Prepare and check the ZIP
+
+1. Adapt the matching template to create `cuprum.toml`. Verify the package ID, version, source, license and compatibility. Remove example relationships that do not apply.
+2. Use the project's build system. Put the compiled plugin and necessary resources under `BepInEx/plugins/`. Include required license and attribution files. An optional root `cuprum.toml` must match the project manifest.
+3. Run the bundled `scripts/entry.py` with Python 3.11+. Use the actual release URL and UTC publication time for submissions. For a local check before upload, use an example URL and timestamp and regenerate after release.
 
    ```sh
-   python /path/to/cur-developer/scripts/entry.py cuprum.toml package.zip \
-     https://github.com/OWNER/REPO/releases/download/TAG/package.zip 2026-12-08T00:00:00Z
+   python /path/to/cur-developer/scripts/entry.py cuprum.toml bag-search.zip \
+     https://github.com/alice/bag-search/releases/download/v1.0.0/bag-search.zip 2026-12-08T00:00:00Z
    ```
 
-   The script prints JSON. It neither uploads files nor edits the index. Before publication, an intended URL and timestamp can be used for a local validation run; regenerate with real details after upload.
-4. To prepare a submission, obtain a current checkout of https://github.com/Cuprum-Unknown/Cuprum-Store and read cur/README.md and cur/manifest-v1.md. Prefer its current entry.py and check_index.py if the bundled snapshot differs. Verify actual hosted bytes and publication time. Append the generated object to releases in cur/index.json without changing existing records. Validate with the Store tool against the original index. Prepare a PR; do not publish or merge without authorization.
-5. For a fork, use an independent ID, upstream CUR ID or HTTPS source URL in fork_of, and preserve attribution. Declare exact provides only when tested compatible; declare conflicts by actual unversioned ID when coexistence is unsafe. Independent patches may depend on the original. Neither category nor fork_of automatically creates dependencies.
-6. To withdraw, prepare a change adding publication.revoked_at, using an RFC 3339 timestamp no earlier than publication. Do not delete records, alter other metadata, or claim withdrawal uninstalls existing packages.
+## Prepare the submission
 
-For package dependencies, prefer an exact `cur:namespace/name@x.y.z` if only one version was tested. Use the [manifest reference](references/manifest-v1.md#dependency-versions) for tested ranges and the reserved Cuprum and Bridge protocol dependencies. Before submitting anything using the new syntax, verify the compatible client rollout and current Store validation; older clients reject an entire index that contains a range.
+Use the current [Cuprum-Store publishing instructions](https://github.com/Cuprum-Unknown/Cuprum-Store/tree/main/cur). Run the Store copy of `cur/entry.py` with the exact uploaded ZIP and `--output-root <scratch directory>`, then copy its `cur/packages/<namespace>/<name>/<version>.json` into the checkout. From the Store root, run `python cur/snapshot.py check`. Stage only the new release record for the PR. Keep existing releases and `cur/index.json` intact. Upload, push or open a PR only when the user requests those actions.
 
-Do not invent support for Lua CLI, Developer Mode, development package storage, preloaded patchers, default configuration merging or .pacnew, or local installation from a manifest. Do not claim automatic registry upload or release creation by entry.py.
+For a correction, prepare a new version. For withdrawal, follow the current Store policies and preserve the release record. Report security or privacy issues privately.

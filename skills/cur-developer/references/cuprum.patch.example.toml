@@ -1,0 +1,9 @@
+[package]
+id = "cur:bob/bag-search-input-fix"
+version = "1.0.0"
+name = "Bag Search Input Fix"
+category = "patch"
+source = "https://github.com/bob/bag-search-input-fix"
+license = "MIT"
+description = "Fixes Chinese input in the search box. Enable alongside Bag Search 1.0.0."
+dependencies = ["cur:alice/bag-search@1.0.0"]

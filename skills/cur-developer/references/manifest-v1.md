@@ -1,4 +1,4 @@
-# CUR v1 manifest reference
+# CUR manifest and v2 publishing reference
 
 Root `cuprum.toml` contains only `[package]` and optional `[package.relations]`.
 Unknown fields are rejected. Required strings:
@@ -17,7 +17,7 @@ Use headings, lists, emphasis, quotations, code, HTTPS links and Markdown images
 Raw HTML is literal text, not active markup; scripts and CSS are not supported.
 Images currently load only on click from raw.githubusercontent.com as PNG, at most 2 MiB and 2048×2048 pixels; a full 64-file cache refuses new entries. Other images retain their alt text.
 Descriptions are untrusted display metadata, not installation instructions.
-Omit description for old packages; schema_version remains 1.
+The `description` field remains optional. CUR v2 changes the registry layout, not the author's `cuprum.toml`.
 
 ## Dependency versions
 
@@ -29,9 +29,7 @@ name (`cuprum` or `cuprum-bridge-protocol`), followed by one of:
 - One or more comparators, such as `cur:alice/inventory-api>=1.0.0,<2.0.0`.
 
 Use `=`, `<`, `<=`, `>` or `>=` with the same numeric version syntax as `version` above.
-Commas mean AND. No whitespace, wildcards, `^`, `~` or `||`. RESOLVO intersects all
-requirements for each target. Cuprum records actual selected package versions,
-not the range expressions.
+Commas mean AND. No whitespace, wildcards, `^`, `~` or `||`. Cuprum checks all requirements together and records the version actually installed.
 
 `cuprum` is the running app’s numeric release triplet; `cuprum-bridge-protocol`
 is the compiled Bridge protocol version expressed as `major.minor.0`. These are
@@ -57,14 +55,18 @@ Explicit installation always selects the real identity; only enabled or explicit
 requested providers can satisfy aliases. A fork has a separate identity and may
 provide and conflict with its upstream.
 
-## Index and publishing
+## Release records and publishing
 
-The index object contains schema_version (1) and releases (array). Each release
-has package (the manifest table) and publication (artifact, sha256, published_at,
-optional revoked_at). Artifact is an HTTPS public GitHub Release ZIP URL.
-SHA-256 is 64 lowercase hexadecimal digits. Timestamps are RFC 3339; entry.py
-accepts UTC timestamps with second precision. Revocation cannot predate publication.
-The pair (id, version) is unique, immutable; only adding revoked_at is allowed.
+`entry.py` emits an object with `package` (the manifest table) and `publication`
+(`artifact`, `sha256`, `published_at`). The artifact must be an HTTPS public GitHub
+Release ZIP URL. SHA-256 is 64 lowercase hexadecimal digits; `entry.py` accepts UTC
+timestamps with second precision. Add this object as its own file at
+`cur/packages/<namespace>/<name>/<version>.json` in a PR to Cuprum-Store. Do not
+wrap it in a `releases` array or add a `schema_version` field.
+
+The pair `(id, version)` is unique. Never rewrite or delete an existing release
+record. Withdrawals add the sibling `<version>.revoked.json` with only
+`revoked_at` (RFC 3339, no earlier than publication); they do not edit the release record.
 
 ZIP: BepInEx/plugins/ with at least one DLL, optional root cuprum.toml matching
 the source manifest, README.md, LICENSE or LICENSE.txt. No config defaults,
@@ -73,14 +75,10 @@ ZIP ≤1 GiB, ≤4096 members, ≤2 GiB total expanded, ≤512 MiB per file.
 The legacy two-DLL CuprumBridge layout is reserved for that package.
 No local CUR manifest installation, Lua CLI or developer mode.
 
-Compatibility direction: updated clients read old v1 indexes. Older clients
-with strict unknown-field rejection cannot read entries containing description.
-Older clients with exact-only dependency parsing also reject the entire index if
-any entry contains a range. Do not add entries using the new dependency syntax
-to the public index before compatible clients have rolled out. Continue using
-actual CUR IDs with `@` exact versions if old clients must read the index. Do not
-add descriptions until clients that support them are ready either.
-PR CI validates base immutability and fetches new public ZIPs to verify hash
-and supported layout; reviewers must still assess licensing and code safety.
+Store CI generates the v2 catalog and per-package indexes. New clients read only
+v2; older clients read the frozen `cur/index.json` and do not see later releases
+or revocations. Validate using `python cur/snapshot.py check` in the current Store
+checkout, not the bundled v1 checker. PR CI validates immutability and checks
+new public ZIPs for hash and layout; reviewers still assess licensing and code safety.
 
 For moderation and submission requirements, see the [repository policies](POLICIES.md) ([简体中文](POLICIES.zh-CN.md)).
