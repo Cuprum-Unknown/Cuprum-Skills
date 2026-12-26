@@ -1,0 +1,36 @@
+schema_version = 3
+
+[package]
+id = "cur:local/carol/bag-search-plus"
+version = "1.4.2"
+revision = 1
+kind = "fork"
+name = "Bag Search Plus"
+upstream = "https://github.com/carol/bag-search-plus"
+license = "MIT"
+summary = "Community fork of Bag Search with tag filtering and updated game support."
+fork_of = "cur:alice/bag-search"
+tags = ["fork", "ui", "qol"]
+
+[relations]
+depends = ["bepinex>=5.4.21,<6.0.0"]
+provides = ["cur:alice/bag-search@1.4.0"]
+conflicts = ["cur:alice/bag-search"]
+replaces = ["cur:alice/bag-search"]
+
+[[sources]]
+id = "release"
+kind = "archive"
+format = "zip"
+sha256 = "2222222222222222222222222222222222222222222222222222222222222222"
+
+[sources.origin]
+type = "https"
+url = "https://github.com/carol/bag-search-plus/releases/download/v1.4.2/bag-search-plus-1.4.2.zip"
+
+[[install]]
+from = "release"
+strip_prefix = "BagSearchPlus"
+include = ["BagSearchPlus.dll", "LICENSE"]
+target = "plugins"
+directory = "BagSearchPlus"

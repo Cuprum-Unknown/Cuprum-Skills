@@ -1,0 +1,31 @@
+schema_version = 3
+
+[package]
+id = "cur:local/dave/hd-icons"
+version = "1.0.0"
+revision = 1
+kind = "assets"
+name = "HD Item Icons"
+upstream = "https://github.com/dave/hd-icons"
+license = "CC-BY-4.0"
+summary = "Replacement sprite pack for inventory icons."
+tags = ["assets", "sprites"]
+
+[[sources]]
+id = "pack"
+kind = "archive"
+format = "zip"
+sha256 = "3333333333333333333333333333333333333333333333333333333333333333"
+
+[sources.origin]
+type = "manual"
+page_url = "https://www.nexusmods.com/scavprototype/mods/1234"
+filename_hint = "hd-icons-1.0.0.zip"
+note = "Download Main File v1.0.0 from the Nexus Files tab, then select it here."
+
+[[install]]
+from = "pack"
+strip_prefix = "Sprites"
+include = ["**/*.png"]
+target = "sprites"
+into = "HDItemIcons"

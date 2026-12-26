@@ -1,6 +1,6 @@
 # Cuprum Skills
 
-Agent Skills for developing and publishing mods for Cuprum User Repo (CUR), the community package index for Casualties: Unknown.
+Agent Skills for authoring, validating, and publishing CUR v3 declarative recipes for Cuprum User Repo (CUR), the community package index for Casualties: Unknown.
 
 ## Install
 
@@ -8,16 +8,16 @@ Agent Skills for developing and publishing mods for Cuprum User Repo (CUR), the 
 npx skills add Cuprum-Unknown/Cuprum-Skills --skill cur-developer
 ```
 
-Run the command from your mod project and select an agent. The skill includes a CUR manifest and v2 publishing reference, Mod, Patch and Fork templates, and Python validation tools (Python 3.11+). It does not install Cuprum or publish mods automatically.
+Run the command from your mod or recipe project and select an agent. The skill includes the CUR v3 recipe specification and policy references, starting templates (`mod`, `patch`, `fork`, `assets`, `localization`, `metapack`), and Python 3.11+ stdlib-only validation and snapshot scripts (`recipe.py`, `snapshot.py`). It does not install Cuprum or publish packages automatically.
 
 ## Use
 
 Ask your coding assistant:
 
-> Package this BepInEx plugin for CUR. Identify whether it is a Mod, Patch or Fork, then draft cuprum.toml and validate the ZIP locally.
+> Write a CUR v3 declarative recipe for this mod (or assets/translation/patch/fork). Verify its sources, SHA-256, install rules, and dependencies locally.
 
-The authoritative registry and publication tools live in [Cuprum-Store](https://github.com/Cuprum-Unknown/Cuprum-Store). For a real submission, use the latest Store documentation and tooling. The bundled `entry.py` generates the existing `package` and `publication` record; the bundled `check_index.py` only validates the frozen v1 index format, not v2 submissions.
+The authoritative registry and publication tools live in [Cuprum-Store](https://github.com/Cuprum-Unknown/Cuprum-Store). For an official submission, place `<version>.toml` (or `<version>-<revision>.toml`) under `cur/packages/<namespace>/<name>/` and validate with `snapshot.py check`.
 
 ## 简体中文
 
-在模组项目目录下运行上方安装命令，选择你使用的 Agent。Skill 会帮助你选择 Mod、Patch 或 Fork，填写 Manifest、检查 ZIP、生成 CUR v2 发布记录、准备 Fork 投稿，或协助拟定给 Store 维护者的撤销申请。正式投稿用 Store 的 v2 校验工具，不用随附的 v1 索引检查脚本。不需要等待 CUR CLI，也不会自动发布。Python 3.11+ 是检查工具的运行要求。
+在模组或配方项目目录下运行上方安装命令，选择你使用的 Agent。Skill 会帮助你按 CUR v3 规范选择包类型（`mod` / `patch` / `fork` / `assets` / `localization` / `metapack`），编写零脚本声明式 TOML/JSON 配方，使用 `recipe.py` 在本地测试，或使用 `snapshot.py` 校验官方投稿与构建只读第三方 CUR v3 仓库。不会自动发布；校验工具需要 Python 3.11+。

@@ -1,8 +1,0 @@
-[package]
-id = "cur:alice/bag-search"
-version = "1.0.0"
-name = "Bag Search"
-category = "mod"
-source = "https://github.com/alice/bag-search"
-license = "MIT"
-description = "Type an item name at the top of your inventory to filter the list."

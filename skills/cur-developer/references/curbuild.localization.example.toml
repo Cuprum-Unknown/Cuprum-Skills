@@ -1,0 +1,26 @@
+schema_version = 3
+
+[package]
+id = "cur:local/eve/zh-cn-community"
+version = "1.2.0"
+revision = 1
+kind = "localization"
+name = "Community Simplified Chinese"
+upstream = "https://github.com/eve/cu-zh-cn"
+license = "CC-BY-SA-4.0"
+summary = "Community Simplified Chinese translation JSON for Casualties: Unknown."
+tags = ["localization", "zh-cn"]
+
+[[sources]]
+id = "lang_json"
+kind = "file"
+filename = "zh-CN-community.json"
+sha256 = "4444444444444444444444444444444444444444444444444444444444444444"
+
+[sources.origin]
+type = "https"
+url = "https://raw.githubusercontent.com/eve/cu-zh-cn/v1.2.0/zh-CN-community.json"
+
+[[install]]
+from = "lang_json"
+target = "lang"

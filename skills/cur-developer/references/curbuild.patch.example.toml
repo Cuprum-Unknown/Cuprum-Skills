@@ -1,0 +1,33 @@
+schema_version = 3
+
+[package]
+id = "cur:local/bob/bag-search-fix"
+version = "1.0.0"
+revision = 1
+kind = "patch"
+name = "Bag Search Compatibility Patch"
+upstream = "https://github.com/bob/bag-search-fix"
+license = "MIT"
+summary = "Fixes keyboard focus conflict between Bag Search and inventory hotkeys."
+tags = ["patch", "ui"]
+
+[relations]
+depends = [
+  "bepinex>=5.4.21,<6.0.0",
+  "cur:alice/bag-search>=1.4.0,<2.0.0",
+]
+
+[[sources]]
+id = "patch_dll"
+kind = "file"
+filename = "BagSearchFix.dll"
+sha256 = "1111111111111111111111111111111111111111111111111111111111111111"
+
+[sources.origin]
+type = "https"
+url = "https://github.com/bob/bag-search-fix/releases/download/v1.0.0/BagSearchFix.dll"
+
+[[install]]
+from = "patch_dll"
+target = "plugins"
+directory = "BagSearchFix"
